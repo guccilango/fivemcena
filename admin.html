@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de Conferencia | Tier List da Cena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0a08;
+      --surface: #181512;
+      --raised: #231f1b;
+      --border: #2e2924;
+      --ink: #ffffff;
+      --muted: #9e9890;
+      --accent: #c9a45a;
+      --accent-ink: #0c0a08;
+      --ok: #2ea862;
+      --warn: #e2b824;
+      --danger: #d94141;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Top workspace bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 12px;
+      height: 28px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .status-text {
+      font-size: 0.875rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-text.has-edits {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-input {
+      background: var(--bg);
+      border: 0;
+      padding: 8px 12px;
+      font-size: 0.875rem;
+      width: 220px;
+      color: var(--ink);
+      border-radius: 0;
+    }
+
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+
+    .btn {
+      border: 0;
+      background: var(--raised);
+      color: var(--ink);
+      padding: 8px 14px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 0;
+      transition: background 160ms ease, transform 140ms var(--ease-out);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: #302a24; }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+
+    .btn-primary:hover { background: #d6b36b; }
+
+    /* Validation banner */
+    .alert-bar {
+      display: none;
+      background: #381616;
+      color: #ffcccc;
+      padding: 10px 20px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .alert-bar.visible { display: block; }
+
+    /* Workspace layout */
+    .workspace {
+      padding: 16px 20px 64px;
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+
+    .instructions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 0.9375rem;
+      color: #d8d4ce;
+    }
+
+    .instructions strong { color: var(--ink); }
+
+    /* Tier rows */
+    .tier-board {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tier-row {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      background: var(--surface);
+      min-height: 148px;
+    }
+
+    .tier-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 8px;
+      user-select: none;
+    }
+
+    .tier-letter {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .tier-count {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tier-dropzone {
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 8px;
+      align-content: start;
+      transition: background 160ms ease;
+    }
+
+    .tier-dropzone.drag-over {
+      background: #27221c;
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .empty-tier-hint {
+      grid-column: 1 / -1;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    /* Item card */
+    .photo-card {
+      background: var(--raised);
+      display: flex;
+      flex-direction: column;
+      cursor: grab;
+      position: relative;
+      transition: transform 180ms var(--ease-out), opacity 160ms ease;
+    }
+
+    .photo-card:active { cursor: grabbing; }
+    .photo-card.is-dragging { opacity: 0.35; }
+    .photo-card.is-hidden { display: none; }
+
+    .photo-card.drop-before {
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
+    }
+
+    .photo-card.is-modified {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .photo-card.has-error {
+      outline: 2px solid var(--danger);
+      outline-offset: -2px;
+    }
+
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .card-tools {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      display: flex;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    .photo-card:hover .card-tools,
+    .photo-card:focus-within .card-tools {
+      opacity: 1;
+    }
+
+    .tool-btn, .tier-select {
+      background: rgba(12, 10, 8, 0.92);
+      color: var(--ink);
+      border: 0;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      height: 24px;
+      padding: 0 6px;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover, .tier-select:hover {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .card-meta {
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .name-input {
+      width: 100%;
+      background: var(--bg);
+      border: 0;
+      color: var(--ink);
+      padding: 6px 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 0;
+    }
+
+    .name-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+      background: #14110e;
+    }
+
+    .file-caption {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Reference modal */
+    .ref-dialog {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(12, 10, 8, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .ref-dialog.open { display: flex; }
+
+    .ref-panel {
+      background: var(--surface);
+      max-width: 1280px;
+      width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ref-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--raised);
+    }
+
+    .ref-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .ref-body {
+      padding: 12px;
+      overflow: auto;
+    }
+
+    .ref-body img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 70;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 800;
+      font-size: 0.875rem;
+      padding: 12px 18px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 200ms var(--ease-out);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .tier-row { grid-template-columns: 1fr; }
+      .tier-label {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 10px 14px;
+      }
+      .tier-letter { font-size: 1.5rem; }
+      .search-input { width: 100%; }
+      .card-tools { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <h1>Painel de Conferencia</h1>
+        <div id="statusText" class="status-text">Carregando 52 fotos...</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <input id="searchInput" class="search-input" type="search" placeholder="Filtrar nome ou arquivo..." aria-label="Filtrar nome ou arquivo">
+      <button id="btnRef" class="btn" type="button">Ver tierlistfinal.png</button>
+      <button id="btnReset" class="btn" type="button">Restaurar</button>
+      <button id="btnPreview" class="btn" type="button">Testar no jogo</button>
+      <button id="btnCopy" class="btn" type="button">Copiar data.js</button>
+      <button id="btnDownload" class="btn btn-primary" type="button">Baixar data.js</button>
+    </div>
+  </header>
+
+  <div id="alertBar" class="alert-bar" role="alert"></div>
+
+  <main class="workspace">
+    <section class="instructions" aria-label="Como usar o painel">
+      <div>
+        <strong>Arraste qualquer foto</strong> para mudar de posicao ou tier. Clique no campo abaixo de cada foto para <strong>confirmar ou alterar o nome</strong> da pessoa.
+      </div>
+      <div>
+        Quando terminar, clique em <strong>Baixar data.js</strong> e substitua o arquivo <code>data.js</code> na raiz do projeto.
+      </div>
+    </section>
+
+    <section id="tierBoard" class="tier-board" aria-label="Editor da Tier List"></section>
+  </main>
+
+  <div id="refDialog" class="ref-dialog" role="dialog" aria-modal="true" aria-label="Referencia tierlistfinal.png">
+    <div class="ref-panel">
+      <div class="ref-header">
+        <h2>Referencia original: tierlistfinal.png</h2>
+        <button id="btnCloseRef" class="btn" type="button">Fechar (Esc)</button>
+      </div>
+      <div class="ref-body">
+        <img src="tierlistfinal.png" alt="Tier list final de referencia">
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var BASE = window.TIERLIST_DATA;
+      if (!BASE || !Array.isArray(BASE.items)) {
+        document.getElementById('statusText').textContent = 'Erro: data.js nao encontrado.';
+        return;
+      }
+
+      var DRAFT_KEY = 'fivem_tierlist_admin_draft_v1';
+      var originalItems = BASE.items.map(cloneItem);
+      var state = loadInitialItems();
+      var dragId = null;
+      var query = '';
+
+      var boardEl = document.getElementById('tierBoard');
+      var statusEl = document.getElementById('statusText');
+      var alertEl = document.getElementById('alertBar');
+      var searchEl = document.getElementById('searchInput');
+      var toastEl = document.getElementById('toast');
+      var refDialog = document.getElementById('refDialog');
+
+      function cloneItem(it) {
+        return { id: it.id, file: it.file, name: it.name, tier: it.tier, order: it.order };
+      }
+
+      function loadInitialItems() {
+        try {
+          var saved = localStorage.getItem(DRAFT_KEY);
+          if (saved) {
+            var parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length === originalItems.length) {
+              return parsed.map(cloneItem);
+            }
+          }
+        } catch (_) {}
+        return originalItems.map(cloneItem);
+      }
+
+      function persistDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function photoSrc(file) {
+        return (BASE.photoDir || 'bosta') + '/' + encodeURIComponent(file);
+      }
+
+      function getTierItems(tierId) {
+        return state
+          .filter(function (it) { return it.tier === tierId; })
+          .sort(function (a, b) { return a.order - b.order; });
+      }
+
+      function reindexTier(tierId) {
+        var list = getTierItems(tierId);
+        list.forEach(function (it, idx) { it.order = idx; });
+      }
+
+      function reindexAll() {
+        BASE.tiers.forEach(function (t) { reindexTier(t.id); });
+      }
+
+      function isModified(it) {
+        var orig = originalItems.find(function (o) { return o.id === it.id; });
+        if (!orig) return true;
+        return orig.name !== it.name || orig.tier !== it.tier || orig.order !== it.order;
+      }
+
+      function validateState() {
+        var counts = {};
+        var emptyNames = [];
+        var duplicates = [];
+        state.forEach(function (it) {
+          var key = it.name.trim().toLowerCase();
+          if (!key) {
+            emptyNames.push(it.file);
+          } else {
+            counts[key] = (counts[key] || 0) + 1;
+            if (counts[key] === 2) duplicates.push(it.name.trim());
+          }
+        });
+        var msgs = [];
+        if (emptyNames.length) msgs.push('Nomes vazios em: ' + emptyNames.join(', '));
+        if (duplicates.length) msgs.push('Nomes duplicados (podem confundir no jogo): ' + duplicates.join(', '));
+        if (msgs.length) {
+          alertEl.textContent = msgs.join(' · ');
+          alertEl.classList.add('visible');
+        } else {
+          alertEl.textContent = '';
+          alertEl.classList.remove('visible');
+        }
+        return { counts: counts, valid: msgs.length === 0 };
+      }
+
+      function updateStatus() {
+        var editedCount = state.filter(isModified).length;
+        statusEl.textContent = state.length + ' fotos · ' + (editedCount ? editedCount + ' alterada(s)' : 'sem alteracoes');
+        statusEl.classList.toggle('has-edits', editedCount > 0);
+      }
+
+      function moveItem(itemId, targetTier, targetIndex) {
+        var item = state.find(function (x) { return x.id === itemId; });
+        if (!item) return;
+        var oldTier = item.tier;
+        var targetList = getTierItems(targetTier).filter(function (x) { return x.id !== itemId; });
+        var clampedIndex = Math.max(0, Math.min(targetIndex, targetList.length));
+        item.tier = targetTier;
+        targetList.splice(clampedIndex, 0, item);
+        targetList.forEach(function (x, i) { x.order = i; });
+        if (oldTier !== targetTier) reindexTier(oldTier);
+        persistDraft();
+        render();
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2400);
+      }
+
+      function buildDataJsString() {
+        reindexAll();
+        var orderedItems = [];
+        BASE.tiers.forEach(function (t) {
+          getTierItems(t.id).forEach(function (it, idx) {
+            orderedItems.push({
+              id: it.id,
+              file: it.file,
+              name: it.name.trim() || it.id,
+              tier: it.tier,
+              order: idx
+            });
+          });
+        });
+
+        var payload = {
+          title: BASE.title || 'Tier List da Cena',
+          photoDir: BASE.photoDir || 'bosta',
+          tiers: BASE.tiers,
+          items: orderedItems
+        };
+
+        return [
+          '// Dados da Tier List exportados pelo admin.html',
+          '(function (root) {',
+          "  'use strict';",
+          '',
+          '  var TIERLIST_DATA = ' + JSON.stringify(payload, null, 2).replace(/\n/g, '\n  ') + ';',
+          '',
+          "  if (typeof module !== 'undefined' && module.exports) {",
+          '    module.exports = TIERLIST_DATA;',
+          '  } else {',
+          '    root.TIERLIST_DATA = TIERLIST_DATA;',
+          '  }',
+          "})(typeof window !== 'undefined' ? window : globalThis);",
+          ''
+        ].join('\n');
+      }
+
+      function render() {
+        var validation = validateState();
+        updateStatus();
+        boardEl.innerHTML = '';
+
+        var q = query.trim().toLowerCase();
+
+        BASE.tiers.forEach(function (tier) {
+          var items = getTierItems(tier.id);
+          var row = document.createElement('div');
+          row.className = 'tier-row';
+          row.dataset.tier = tier.id;
+
+          var label = document.createElement('div');
+          label.className = 'tier-label';
+          label.style.background = tier.color;
+          label.style.color = tier.ink;
+          label.innerHTML = '<span class="tier-letter">' + tier.label + '</span>' +
+            '<span class="tier-count">' + items.length + ' foto' + (items.length === 1 ? '' : 's') + '</span>';
+
+          var zone = document.createElement('div');
+          zone.className = 'tier-dropzone';
+          zone.dataset.tier = tier.id;
+
+          zone.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            zone.classList.add('drag-over');
+          });
+          zone.addEventListener('dragleave', function (e) {
+            if (!zone.contains(e.relatedTarget)) zone.classList.remove('drag-over');
+          });
+          zone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            zone.classList.remove('drag-over');
+            if (!dragId) return;
+            if (e.target === zone || e.target.classList.contains('empty-tier-hint')) {
+              moveItem(dragId, tier.id, items.length);
+            }
+          });
+
+          if (!items.length) {
+            var hint = document.createElement('div');
+            hint.className = 'empty-tier-hint';
+            hint.textContent = 'Solte uma foto aqui para mover para o Tier ' + tier.label;
+            zone.appendChild(hint);
+          }
+
+          items.forEach(function (item, idx) {
+            var matchesSearch = !q ||
+              item.name.toLowerCase().indexOf(q) !== -1 ||
+              item.file.toLowerCase().indexOf(q) !== -1;
+
+            var card = document.createElement('article');
+            card.className = 'photo-card';
+            card.draggable = true;
+            card.dataset.id = item.id;
+            if (!matchesSearch) card.classList.add('is-hidden');
+            if (isModified(item)) card.classList.add('is-modified');
+
+            var trimmedKey = item.name.trim().toLowerCase();
+            if (!trimmedKey || validation.counts[trimmedKey] > 1) {
+              card.classList.add('has-error');
+            }
+
+            card.addEventListener('dragstart', function (e) {
+              if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+                e.preventDefault();
+                return;
+              }
+              dragId = item.id;
+              card.classList.add('is-dragging');
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', item.id);
+            });
+
+            card.addEventListener('dragend', function () {
+              dragId = null;
+              card.classList.remove('is-dragging');
+              document.querySelectorAll('.drop-before, .drag-over').forEach(function (el) {
+                el.classList.remove('drop-before', 'drag-over');
+              });
+            });
+
+            card.addEventListener('dragover', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              if (dragId && dragId !== item.id) {
+                card.classList.add('drop-before');
+              }
+            });
+
+            card.addEventListener('dragleave', function () {
+              card.classList.remove('drop-before');
+            });
+
+            card.addEventListener('drop', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              card.classList.remove('drop-before');
+              zone.classList.remove('drag-over');
+              if (!dragId || dragId === item.id) return;
+              var targetIdx = idx;
+              moveItem(dragId, tier.id, targetIdx);
+            });
+
+            var frame = document.createElement('div');
+            frame.className = 'photo-frame';
+
+            var img = document.createElement('img');
+            img.src = photoSrc(item.file);
+            img.alt = item.name;
+            img.loading = 'lazy';
+            frame.appendChild(img);
+
+            var tools = document.createElement('div');
+            tools.className = 'card-tools';
+
+            var btnLeft = document.createElement('button');
+            btnLeft.type = 'button';
+            btnLeft.className = 'tool-btn';
+            btnLeft.title = 'Mover para a esquerda';
+            btnLeft.setAttribute('aria-label', 'Mover ' + item.name + ' para a esquerda');
+            btnLeft.textContent = '<';
+            btnLeft.disabled = idx === 0;
+            btnLeft.addEventListener('click', function () {
+              moveItem(item.id, tier.id, idx - 1);
+            });
+
+            var btnRight = document.createElement('button');
+            btnRight.type = 'button';
+            btnRight.className = 'tool-btn';
+            btnRight.title = 'Mover para a direita';
+            btnRight.setAttribute('aria-label', 'Mover ' + item.name + ' para a direita');
+            btnRight.textContent = '>';
+            btnRight.disabled = idx === items.length - 1;
+            btnRight.addEventListener('click', function () {
+              moveItem(item.id, tier.id, idx + 1);
+            });
+
+            var sel = document.createElement('select');
+            sel.className = 'tier-select';
+            sel.setAttribute('aria-label', 'Tier de ' + item.name);
+            BASE.tiers.forEach(function (tOpt) {
+              var opt = document.createElement('option');
+              opt.value = tOpt.id;
+              opt.textContent = tOpt.label;
+              if (tOpt.id === tier.id) opt.selected = true;
+              sel.appendChild(opt);
+            });
+            sel.addEventListener('change', function () {
+              var newTier = sel.value;
+              moveItem(item.id, newTier, getTierItems(newTier).length);
+            });
+
+            tools.appendChild(btnLeft);
+            tools.appendChild(btnRight);
+            tools.appendChild(sel);
+            frame.appendChild(tools);
+
+            var meta = document.createElement('div');
+            meta.className = 'card-meta';
+
+            var input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'name-input';
+            input.value = item.name;
+            input.setAttribute('aria-label', 'Nome para ' + item.file);
+            input.addEventListener('input', function () {
+              item.name = input.value;
+              persistDraft();
+              validateState();
+              updateStatus();
+              card.classList.toggle('is-modified', isModified(item));
+            });
+            input.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                var allInputs = Array.prototype.slice.call(boardEl.querySelectorAll('.name-input'));
+                var pos = allInputs.indexOf(input);
+                if (pos >= 0 && pos < allInputs.length - 1) {
+                  allInputs[pos + 1].focus();
+                  allInputs[pos + 1].select();
+                }
+              }
+            });
+
+            var cap = document.createElement('div');
+            cap.className = 'file-caption';
+            cap.title = item.file;
+            cap.textContent = item.file;
+
+            meta.appendChild(input);
+            meta.appendChild(cap);
+
+            card.appendChild(frame);
+            card.appendChild(meta);
+            zone.appendChild(card);
+          });
+
+          row.appendChild(label);
+          row.appendChild(zone);
+          boardEl.appendChild(row);
+        });
+      }
+
+      searchEl.addEventListener('input', function () {
+        query = searchEl.value;
+        render();
+      });
+
+      document.getElementById('btnReset').addEventListener('click', function () {
+        if (!confirm('Descartar todas as alteracoes locais e voltar ao data.js original?')) return;
+        state = originalItems.map(cloneItem);
+        try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+        render();
+        showToast('Ordem e nomes restaurados.');
+      });
+
+      document.getElementById('btnCopy').addEventListener('click', function () {
+        var code = buildDataJsString();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(function () {
+            showToast('Conteudo de data.js copiado!');
+          }).catch(function () {
+            fallbackCopy(code);
+          });
+        } else {
+          fallbackCopy(code);
+        }
+      });
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Conteudo de data.js copiado!');
+      }
+
+      document.getElementById('btnDownload').addEventListener('click', async function () {
+        var code = buildDataJsString();
+        if (window.showSaveFilePicker) {
+          try {
+            var handle = await window.showSaveFilePicker({
+              suggestedName: 'data.js',
+              types: [{ description: 'JavaScript', accept: { 'text/javascript': ['.js'] } }]
+            });
+            var writable = await handle.createWritable();
+            await writable.write(code);
+            await writable.close();
+            showToast('data.js salvo diretamente!');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        var blob = new Blob([code], { type: 'text/javascript;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'data.js';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('data.js baixado! Substitua o arquivo na pasta.');
+      });
+
+      document.getElementById('btnPreview').addEventListener('click', function () {
+        persistDraft();
+        window.open('index.html?draft=1', '_blank');
+      });
+
+      document.getElementById('btnRef').addEventListener('click', function () {
+        refDialog.classList.add('open');
+      });
+
+      document.getElementById('btnCloseRef').addEventListener('click', function () {
+        refDialog.classList.remove('open');
+      });
+
+      refDialog.addEventListener('click', function (e) {
+        if (e.target === refDialog) refDialog.classList.remove('open');
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && refDialog.classList.contains('open')) {
+          refDialog.classList.remove('open');
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

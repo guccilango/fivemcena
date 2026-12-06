@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tier List da Cena | Desafio FiveM</title>
+  <meta name="description" content="Reconheça os 52 nomes da cena FiveM na Tier List estilo Termo: 3 palpites por rodada, verde trava na foto, amarelo confirma o tier.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <!-- Sequencia inicial cinematografica (4 frases) -->
+  <div id="introStage" class="intro-stage" role="dialog" aria-modal="true" aria-label="Introducao do desafio">
+    <div class="intro-backdrop" aria-hidden="true">
+      <div id="introWall" class="intro-wall"></div>
+      <div class="intro-scrim"></div>
+    </div>
+
+    <div class="intro-top">
+      <span class="intro-brand">Cena FiveM</span>
+      <button id="btnSkipIntro" class="intro-skip" type="button">Pular intro</button>
+    </div>
+
+    <div class="intro-center">
+      <div class="intro-phrase-wrap">
+        <p id="introPhrase" class="intro-phrase" aria-live="polite">Você já jogou FiveM?</p>
+      </div>
+    </div>
+
+    <div class="intro-bottom">
+      <div class="intro-beats" aria-hidden="true">
+        <div class="intro-beat"><span class="intro-beat-fill"></span></div>
+        <div class="intro-beat"><span class="intro-beat-fill"></span></div>
+        <div class="intro-beat"><span class="intro-beat-fill"></span></div>
+        <div class="intro-beat"><span class="intro-beat-fill"></span></div>
+      </div>
+      <p class="intro-hint">Clique na tela ou aperte Espaço para avançar</p>
+    </div>
+  </div>
+
+  <!-- Pagina Principal: The well-kept board -->
+  <div class="page-shell" id="topo">
+    <header class="site-nav">
+      <a class="wordmark" href="#topo">Cena FiveM</a>
+      <nav class="nav-links" aria-label="Navegacao principal">
+        <a class="nav-link" href="#arena">Tier List</a>
+        <a class="nav-link" href="#regras">Como funciona</a>
+        <button class="nav-link" type="button" data-action="replay-intro">Rever intro</button>
+        <a class="nav-action" href="#arena">Jogar agora</a>
+      </nav>
+    </header>
+
+    <section class="hero-board" aria-label="Resumo do desafio">
+      <div class="tile tile-hero" data-reveal style="--reveal-delay: 0ms">
+        <h1>Tier List da Cena</h1>
+        <p class="hero-lead">Arraste três nomes por rodada para as fotos e descubra quem ocupa cada tier, sem relógio e sem limite de tentativas.</p>
+      </div>
+
+      <div class="hero-side">
+        <div class="tile-stat" data-reveal style="--reveal-delay: 70ms">
+          <div id="statSolved" class="stat-value">0 / 52</div>
+          <p class="stat-caption">fotos confirmadas</p>
+        </div>
+
+        <div class="tile-stat tile-stat-raised" data-reveal style="--reveal-delay: 140ms">
+          <div id="statRound" class="stat-value">1</div>
+          <p class="stat-caption">rodada atual</p>
+        </div>
+
+        <button class="tile-btn" type="button" data-action="reveal" data-reveal style="--reveal-delay: 210ms">
+          <span>Revelar gabarito</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <button class="tile-btn" type="button" data-action="restart" data-reveal style="--reveal-delay: 280ms">
+          <span>Reiniciar partida</span>
+          <span aria-hidden="true">↺</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Signature Motion: Edge-to-edge marquee -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>Você já jogou FiveM?</span>
+          <span class="is-lit">Agora já trocou um tiro bolado?</span>
+          <span>Conheceu os melhores da cena?</span>
+          <span class="is-lit">Prove seu valor os reconhecendo agora!</span>
+        </div>
+        <div class="marquee-group">
+          <span>Você já jogou FiveM?</span>
+          <span class="is-lit">Agora já trocou um tiro bolado?</span>
+          <span>Conheceu os melhores da cena?</span>
+          <span class="is-lit">Prove seu valor os reconhecendo agora!</span>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <!-- Arena Interativa -->
+      <section id="arena" class="arena-section" aria-labelledby="arenaHeading">
+        <div class="section-header" data-reveal style="--reveal-delay: 0ms">
+          <h2 id="arenaHeading">Reconheça os 52 nomes</h2>
+          <p class="section-note">Arraste o nome do banco para cima da foto ou clique no nome e depois na foto. Ao completar 3 palpites, aperte Verificar.</p>
+        </div>
+
+        <div id="draftBanner" class="draft-banner" role="status">
+          <span>Visualizando rascunho local do painel de conferência. Baixe data.js para publicar definitivamente.</span>
+          <button id="btnExitDraft" type="button">Usar data.js oficial</button>
+        </div>
+
+        <div class="arena-grid">
+          <div id="tierBoard" class="tier-board" aria-label="Tier List de fotos de S ate D"></div>
+
+          <aside id="nameDock" class="name-dock" aria-label="Banco de nomes e verificacao">
+            <div class="dock-block" data-reveal style="--reveal-delay: 80ms">
+              <div class="dock-head">
+                <h3>Palpites da rodada</h3>
+                <span id="dockCounter" class="dock-counter">0 de 3</span>
+              </div>
+
+              <div id="stagedList" class="staged-list"></div>
+
+              <button id="verifyBtn" class="verify-btn" type="button" disabled>Posicione 3 nomes</button>
+
+              <div id="armedBanner" class="armed-banner" role="status">
+                <span id="armedLabel"></span>
+                <button id="btnCancelArm" class="armed-cancel" type="button">Cancelar</button>
+              </div>
+            </div>
+
+            <div class="dock-block dock-pool-block" data-reveal style="--reveal-delay: 140ms">
+              <div class="dock-head">
+                <h3>Banco de nomes</h3>
+                <span id="poolCount" class="dock-counter">52 restantes</span>
+              </div>
+
+              <input id="poolSearch" class="pool-search" type="search" placeholder="Filtrar nome..." aria-label="Filtrar nome no banco">
+
+              <div class="pool-filters" role="group" aria-label="Filtrar nomes por pista">
+                <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">Todos</button>
+                <button class="filter-btn" type="button" data-filter="yellow" aria-pressed="false">Amarelos</button>
+                <button class="filter-btn" type="button" data-filter="idle" aria-pressed="false">Sem pista</button>
+              </div>
+
+              <div id="namePool" class="name-pool" aria-label="Lista de nomes disponiveis"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Como funciona: Tinted Horizontal Accordion -->
+      <section id="regras" class="rules-section" aria-labelledby="rulesHeading">
+        <div class="rules-intro" data-reveal style="--reveal-delay: 0ms">
+          <h2 id="rulesHeading">Como funciona o Termo</h2>
+          <p>Cada rodada avalia três escolhas de uma vez. Não existe relógio nem limite de tentativas: você usa as cores de retorno para cercar cada nome até cravar as 52 fotos.</p>
+        </div>
+
+        <div class="accordion-strip" data-reveal style="--reveal-delay: 90ms">
+          <button class="acc-panel is-open" type="button" data-stage="1" aria-expanded="true">
+            <div class="acc-copy">
+              <div>
+                <h3 class="acc-title">Três por rodada</h3>
+                <p class="acc-body">Arraste três nomes para quaisquer fotos abertas na Tier List, ou clique em um nome no banco e toque na foto. Clique em Verificar para receber o retorno.</p>
+              </div>
+              <span class="acc-cue">Sem limite de tempo</span>
+            </div>
+            <div class="acc-media" aria-hidden="true">
+              <img src="bosta/lule.png" alt="" loading="lazy">
+            </div>
+          </button>
+
+          <button class="acc-panel" type="button" data-stage="2" aria-expanded="false">
+            <div class="acc-copy">
+              <div>
+                <h3 class="acc-title">Verde trava na foto</h3>
+                <p class="acc-body">Acertou exatamente quem é a pessoa daquela foto? O nome fica fixado em verde sobre o retrato e sai da fila de nomes restantes.</p>
+              </div>
+              <span class="acc-cue">Acerto exato</span>
+            </div>
+            <div class="acc-media" aria-hidden="true">
+              <img src="bosta/salatiel.jpg" alt="" loading="lazy">
+            </div>
+          </button>
+
+          <button class="acc-panel" type="button" data-stage="3" aria-expanded="false">
+            <div class="acc-copy">
+              <div>
+                <h3 class="acc-title">Amarelo e vermelho</h3>
+                <p class="acc-body">Amarelo significa que a pessoa pertence àquele tier, mas em outra foto: o chip guarda o tier certo. Vermelho elimina o tier errado para você deduzir na próxima rodada.</p>
+              </div>
+              <span class="acc-cue">Pistas acumuladas</span>
+            </div>
+            <div class="acc-media" aria-hidden="true">
+              <img src="bosta/kaze.png" alt="" loading="lazy">
+            </div>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer: The Mark, Built Large -->
+    <footer class="site-footer" data-reveal style="--reveal-delay: 0ms">
+      <div class="footer-inner">
+        <div class="footer-blocks" aria-hidden="true">
+          <div class="mark-block h-1" data-reveal style="--reveal-delay: 0ms">C</div>
+          <div class="mark-block h-2" data-reveal style="--reveal-delay: 40ms">E</div>
+          <div class="mark-block h-3" data-reveal style="--reveal-delay: 80ms">N</div>
+          <div class="mark-block h-4" data-reveal style="--reveal-delay: 120ms">A</div>
+          <div class="mark-block h-5" data-reveal style="--reveal-delay: 160ms">F</div>
+          <div class="mark-block h-6" data-reveal style="--reveal-delay: 200ms">I</div>
+          <div class="mark-block h-7" data-reveal style="--reveal-delay: 240ms">V</div>
+          <div class="mark-block h-8" data-reveal style="--reveal-delay: 280ms">E</div>
+          <div class="mark-block h-9" data-reveal style="--reveal-delay: 320ms">M</div>
+        </div>
+
+        <div class="footer-row">
+          <p class="footer-note">Tier List da Cena · 52 retratos para provar quem realmente viveu o FiveM.</p>
+          <div class="footer-actions">
+            <button class="tile-btn" type="button" data-action="replay-intro">Rever intro</button>
+            <button class="tile-btn" type="button" data-action="restart">Reiniciar partida</button>
+            <a class="tile-btn tile-btn-accent" href="#arena">Voltar ao tabuleiro</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Barra fixa inferior para mobile/tablet -->
+  <div id="mobileRoundBar" class="mobile-round-bar" role="region" aria-label="Acao da rodada">
+    <span id="mobileRoundText" class="mobile-round-text">Rodada 1 · 0 de 3</span>
+    <button id="mobileVerifyBtn" class="verify-btn" type="button" disabled>0/3</button>
+  </div>
+
+  <!-- Modal de Vitoria / Gabarito -->
+  <div id="resultModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 id="modalTitle">Resultado da partida</h2>
+      <p id="modalSummary" class="modal-summary"></p>
+      <div id="modalStats" class="modal-stats"></div>
+      <div id="sharePreview" class="share-preview" aria-label="Resumo compartilhavel"></div>
+      <div class="modal-actions">
+        <button id="btnCopyResult" class="tile-btn tile-btn-accent" type="button">Copiar para o Discord</button>
+        <button class="tile-btn" type="button" data-action="restart">Jogar novamente</button>
+        <button id="btnCloseModal" class="tile-btn" type="button">Ver tabuleiro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Toast -->
+  <div id="toastBar" class="toast-bar" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
