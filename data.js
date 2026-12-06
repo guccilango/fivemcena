@@ -137,58 +137,58 @@
         "order": 0
       },
       {
-        "id": "baahia",
-        "file": "baahia.jpg",
-        "name": "Baahia",
-        "tier": "A",
-        "order": 1
-      },
-      {
-        "id": "ryu",
-        "file": "ryu.jfif",
-        "name": "Ryu",
-        "tier": "A",
-        "order": 2
-      },
-      {
-        "id": "robson",
-        "file": "robson.png",
-        "name": "Robson",
-        "tier": "A",
-        "order": 3
-      },
-      {
-        "id": "flpera",
-        "file": "flpera.jpg",
-        "name": "Flpera",
-        "tier": "A",
-        "order": 4
-      },
-      {
         "id": "zpedro",
         "file": "zpedro.webp",
         "name": "Zpedro",
         "tier": "A",
-        "order": 5
+        "order": 1
       },
       {
         "id": "fabo",
         "file": "fabo.png",
         "name": "Fabo",
         "tier": "A",
-        "order": 6
+        "order": 2
+      },
+      {
+        "id": "caio",
+        "file": "caio.jpg",
+        "name": "Caio",
+        "tier": "A",
+        "order": 3
+      },
+      {
+        "id": "baahia",
+        "file": "baahia.jpg",
+        "name": "Baahia",
+        "tier": "A",
+        "order": 4
       },
       {
         "id": "jota",
         "file": "jota.jfif",
         "name": "Jota",
         "tier": "A",
+        "order": 5
+      },
+      {
+        "id": "ryu",
+        "file": "ryu.jfif",
+        "name": "Ryu",
+        "tier": "A",
+        "order": 6
+      },
+      {
+        "id": "flpera",
+        "file": "flpera.jpg",
+        "name": "Flpera",
+        "tier": "A",
         "order": 7
       },
       {
-        "id": "caio",
-        "file": "caio.jpg",
-        "name": "Caio",
+        "id": "robson",
+        "file": "robson.png",
+        "name": "Robson",
         "tier": "A",
         "order": 8
       },
